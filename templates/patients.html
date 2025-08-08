@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Patients — DiabetoWeb{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h2 class="mb-0"><i class="fa-solid fa-users me-2"></i>Liste des patients</h2>
+  <a href="/patients/add" class="btn btn-primary">
+    <i class="fa-solid fa-user-plus me-2"></i>Ajouter
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="app-card stat">
+      <div class="label">Total</div>
+      <div class="value text-primary">{{ stats.total or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="app-card stat">
+      <div class="label">Diabétiques</div>
+      <div class="value" style="color:#e74c3c">{{ stats.diabetic or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="app-card stat">
+      <div class="label">Taux</div>
+      <div class="value" style="color:#17a2b8">{{ "%.1f"|format(diabetic_percentage or 0.0) }}%</div>
+    </div>
+  </div>
+</div>
+
+<div class="app-card">
+  <div class="card-header bg-white">
+    <form class="row g-2 align-items-end" method="get" action="/patients">
+      <div class="col-md-4">
+        <label class="form-label">Filtre</label>
+        <select name="status" class="form-select">
+          <option value="" {{ '' == current_filter and 'selected' or '' }}>Tous</option>
+          <option value="diabetic" {{ 'diabetic' == current_filter and 'selected' or '' }}>Diabétiques</option>
+          <option value="non_diabetic" {{ 'non_diabetic' == current_filter and 'selected' or '' }}>Non diabétiques</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Trier par</label>
+        <select name="sort" class="form-select">
+          {% set opts = ['created_at','name','age','glucose','bmi','result'] %}
+          {% for o in opts %}
+            <option value="{{ o }}" {{ o == current_sort and 'selected' or '' }}>{{ o }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-outline-primary flex-fill" type="submit">
+          <i class="fa-solid fa-filter me-1"></i> Appliquer
+        </button>
+        <a class="btn btn-outline-secondary flex-fill" href="/patients">Réinitialiser</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-body">
+    {% if patients and patients|length > 0 %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Nom</th><th>Âge</th><th>Sexe</th><th>Glucose</th><th>BMI</th>
+              <th>Pression</th><th>Pedigree</th><th>Résultat</th><th>Date</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in patients %}
+              <tr>
+                <td>{{ p.name }}</td>
+                <td>{{ p.age }}</td>
+                <td>{{ p.sex }}</td>
+                <td>{{ p.glucose }}</td>
+                <td>{{ p.bmi }}</td>
+                <td>{{ p.blood_pressure }}</td>
+                <td>{{ p.pedigree }}</td>
+                <td>
+                  {% if p.result == 1 %}
+                    <span class="chip chip-red">Diabétique</span>
+                  {% else %}
+                    <span class="chip chip-green">Non diabétique</span>
+                  {% endif %}
+                </td>
+                <td>{{ p.created_date or '—' }}</td>
+                <td class="text-end">
+                  <a href="/patients/delete/{{ p.id }}" class="btn btn-sm btn-outline-danger"
+                     onclick="return confirm('Supprimer ce patient ?')">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center text-muted py-4">
+        <i class="fa-regular fa-face-smile-wink fa-2xl mb-2"></i>
+        <p class="mb-2">Aucun patient trouvé.</p>
+        <a href="/patients/add" class="btn btn-primary"><i class="fa-solid fa-user-plus me-2"></i>Ajouter un patient</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

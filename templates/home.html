@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — DiabetoWeb{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row gap-3 mb-4">
+  <a href="/patients/add" class="btn btn-primary flex-fill py-3">
+    <i class="fa-solid fa-user-plus me-2"></i>Ajouter un Patient
+  </a>
+  <a href="/patients" class="btn btn-outline-primary flex-fill py-3">
+    <i class="fa-solid fa-users me-2"></i>Voir tous les Patients
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="app-card stat">
+      <div class="label">Total Patients</div>
+      <div class="value text-primary">{{ stats.total_patients or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="app-card stat">
+      <div class="label">Patients Diabétiques</div>
+      <div class="value" style="color:#e74c3c">{{ stats.diabetic_patients or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="app-card stat">
+      <div class="label">Taux de Diabète</div>
+      <div class="value" style="color:#17a2b8">
+        {% if stats.total_patients and stats.total_patients > 0 %}
+          {{ "%.1f"|format(((stats.diabetic_patients or 0)/stats.total_patients)*100) }}%
+        {% else %}0.0%{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app-card p-3">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h5 class="mb-0"><i class="fa-regular fa-clock me-2"></i>Patients récents</h5>
+    <a href="/patients" class="btn btn-sm btn-outline-primary">Voir tout</a>
+  </div>
+
+  {% if recent_patients %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Nom</th><th>Âge</th><th>Glucose</th><th>BMI</th><th>Résultat</th><th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for patient in recent_patients %}
+          <tr>
+            <td>{{ patient.name }}</td>
+            <td>{{ patient.age }}</td>
+            <td>{{ patient.glucose }}</td>
+            <td>{{ patient.bmi }}</td>
+            <td>
+              {% if patient.result == 1 %}
+                <span class="chip chip-red">Diabétique</span>
+              {% else %}
+                <span class="chip chip-green">Non diabétique</span>
+              {% endif %}
+            </td>
+            <td>{{ patient.created_at.strftime('%d/%m/%Y') if patient.created_at else '—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center text-muted py-4">
+      <i class="fa-regular fa-face-smile-wink fa-2xl mb-2"></i>
+      <p class="mb-2">Aucun patient récent.</p>
+      <a class="btn btn-primary" href="/patients/add"><i class="fa-solid fa-user-plus me-2"></i>Ajouter un patient</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

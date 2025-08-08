@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Connexion — DiabetoWeb{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="app-card p-4">
+      <h3 class="mb-3 text-center">
+        <i class="fa-solid fa-right-to-bracket me-2"></i>Connexion
+      </h3>
+
+      {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+      {% if success %}
+        <div class="alert alert-success" role="alert">{{ success }}</div>
+      {% endif %}
+
+      <form method="post" action="/login" class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Nom d'utilisateur</label>
+          <input type="text" name="username" class="form-control" autocomplete="username" required />
+        </div>
+
+        <div class="col-12">
+          <label class="form-label d-flex justify-content-between align-items-center">
+            <span>Mot de passe</span>
+            <button class="btn btn-link py-0 px-1" type="button" onclick="togglePwd()">
+              <small><i class="fa-regular fa-eye me-1"></i>Afficher</small>
+            </button>
+          </label>
+          <input id="pwd" type="password" name="password" class="form-control" autocomplete="current-password" required />
+        </div>
+
+        <div class="col-12 d-grid">
+          <button type="submit" class="btn btn-primary py-2">
+            <i class="fa-solid fa-right-to-bracket me-2"></i>Se connecter
+          </button>
+        </div>
+
+        <div class="col-12 text-center">
+          <small class="text-muted">
+            Pas de compte ?
+            <a href="/register">Créer un compte</a>
+          </small>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePwd(){
+  const i = document.getElementById('pwd');
+  i.type = i.type === 'password' ? 'text' : 'password';
+}
+</script>
+{% endblock %}
